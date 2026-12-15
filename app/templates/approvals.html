@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block title %}Approvals — ResilientSOC{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Action Approvals</h1>
+  <span class="page-meta mono">{{ pending|length }} pending review</span>
+</div>
+
+{% if not pending %}
+  <div class="notice-box" style="margin-bottom: 20px;">
+    No pending high- or medium-risk actions awaiting human approval.
+  </div>
+{% else %}
+  {% for row in pending %}
+  <div class="approval-item">
+    <div>
+      <div>
+        <strong class="mono">{{ row.type }}</strong> on <span class="tag">{{ row.target }}</span>
+        <span class="tag {% if row.risk_level == 'high' %}tag-crit{% else %}tag-warn{% endif %}">risk: {{ row.risk_level }}</span>
+        <span class="tag">incident: {{ row.incident_id }}</span>
+      </div>
+      <div style="color: var(--ink-muted); font-size: 13px; margin-top: 4px;">
+        {{ row.reason }}
+      </div>
+    </div>
+    <div class="approval-actions">
+      <form method="post" action="{{ url_for('decide_action_route', action_id=row.id) }}">
+        <input type="hidden" name="decision" value="approve">
+        <button class="btn btn-primary" type="submit">Approve</button>
+      </form>
+      <form method="post" action="{{ url_for('decide_action_route', action_id=row.id) }}">
+        <input type="hidden" name="decision" value="reject">
+        <button class="btn btn-danger" type="submit">Reject</button>
+      </form>
+    </div>
+  </div>
+  {% endfor %}
+{% endif %}
+
+<div class="panel">
+  <div class="panel-header">All Actions ({{ all_actions|length }})</div>
+  {% if not all_actions %}
+    <div class="panel-body" style="color: var(--ink-muted);">No actions recorded yet.</div>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Action ID</th>
+            <th>Incident</th>
+            <th>Type</th>
+            <th>Target</th>
+            <th>Risk</th>
+            <th>Status</th>
+            <th>Decided By</th>
+            <th>Simulated Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for act in all_actions %}
+          <tr>
+            <td class="mono" style="font-size: 12px;">{{ act.id }}</td>
+            <td class="mono">{{ act.incident_id }}</td>
+            <td class="mono">{{ act.type }}</td>
+            <td class="mono">{{ act.target }}</td>
+            <td><span class="tag {% if act.risk_level == 'high' %}tag-crit{% elif act.risk_level == 'medium' %}tag-warn{% endif %}">{{ act.risk_level }}</span></td>
+            <td>
+              <span class="tag {% if act.status == 'executed' %}tag-ok{% elif act.status == 'pending' %}tag-warn{% elif act.status == 'rejected' %}tag-crit{% endif %}">
+                {{ act.status }}
+              </span>
+            </td>
+            <td class="mono" style="font-size: 12px;">{{ act.decided_by }}</td>
+            <td class="mono" style="font-size: 12px; color: var(--ink-muted);">{{ act.ts }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-header">Recent Audit Log (Last 25)</div>
+  {% if not audit_entries %}
+    <div class="panel-body" style="color: var(--ink-muted);">No audit entries recorded yet.</div>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>Actor</th>
+            <th>Event</th>
+            <th>Target</th>
+            <th>Reason</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for entry in audit_entries %}
+          <tr>
+            <td class="mono" style="font-size: 12px;">{{ entry.ts }}</td>
+            <td class="mono">{{ entry.actor }}</td>
+            <td><span class="tag">{{ entry.event }}</span></td>
+            <td class="mono">{{ entry.target }}</td>
+            <td>{{ entry.reason }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

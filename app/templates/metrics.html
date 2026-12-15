@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}Metrics — ResilientSOC{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Metrics</h1>
+  <span class="page-meta">Simulated-clock operational &amp; benchmark telemetry</span>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-label">Alert Volume</div>
+    <div class="kpi-value">{{ alert_volume }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Incidents</div>
+    <div class="kpi-value">{{ incident_count }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Executed Actions</div>
+    <div class="kpi-value">{{ executed_count }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">FP Feedback Items</div>
+    <div class="kpi-value">{{ feedback_count }}</div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-header">Actions by Status</div>
+  {% if not status_counts %}
+    <div class="panel-body" style="color: var(--ink-muted);">No actions in store yet.</div>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Status</th>
+            <th>Count</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for status, count in status_counts %}
+          <tr>
+            <td><span class="tag">{{ status }}</span></td>
+            <td class="mono">{{ count }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <div class="panel-header">
+    <span>Multi-Seed Evaluation Summary</span>
+    {% if eval_summary %}
+      <span class="mono" style="font-size: 12px; color: var(--ink-muted);">
+        seeds={{ eval_summary.seeds }} | approval_delay={{ eval_summary.approval_delay_seconds_param }}s (param)
+      </span>
+    {% endif %}
+  </div>
+  {% if not eval_summary %}
+    <div class="panel-body" style="color: var(--ink-muted);">
+      Run evaluation (<code>py -3.14 scripts/run_eval.py</code>) to populate benchmark comparison tables here.
+    </div>
+  {% else %}
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Scenario</th>
+            <th>Setup</th>
+            <th>Alerts (mean)</th>
+            <th>Incidents (mean)</th>
+            <th>TP Incidents</th>
+            <th>Recall</th>
+            <th>MTTD (s)</th>
+            <th>MTTR (s)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in eval_summary.results %}
+          <tr>
+            <td class="mono">{{ row.scenario }}</td>
+            <td class="mono">{{ row.setup }}</td>
+            <td class="mono">{{ "%.1f"|format(row.alert_volume_mean) }} &plusmn; {{ "%.1f"|format(row.alert_volume_std) }}</td>
+            <td class="mono">{{ "%.1f"|format(row.incident_count_mean) }} &plusmn; {{ "%.1f"|format(row.incident_count_std) }}</td>
+            <td class="mono">{{ "%.1f"|format(row.tp_incidents_mean) }}</td>
+            <td class="mono">{{ "%.2f"|format(row.recall_mean) }}</td>
+            <td class="mono">{{ "%.1f"|format(row.mttd_seconds_mean) if row.mttd_seconds_mean is not none else "—" }}</td>
+            <td class="mono">{{ "%.1f"|format(row.mttr_seconds_mean) if row.mttr_seconds_mean is not none else "—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+

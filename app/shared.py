@@ -1,7 +1,8 @@
-"""Shared helpers for the ResilientSOC Streamlit dashboard."""
+"""Shared helpers for the ResilientSOC Flask web application."""
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -16,6 +17,8 @@ from soc.audit import AuditLogger
 from soc.connectors import ConnectorHub
 from soc.store import SOCStore
 
+_CONNECTOR_HUB = ConnectorHub()
+
 
 def load_config(config_path: Path = REPO_ROOT / "config.yaml") -> dict[str, Any]:
     with config_path.open("r", encoding="utf-8") as handle:
@@ -24,18 +27,22 @@ def load_config(config_path: Path = REPO_ROOT / "config.yaml") -> dict[str, Any]
 
 def get_store() -> SOCStore:
     cfg = load_config()
-    db_path = REPO_ROOT / cfg["storage"]["db_path"]
-    return SOCStore(db_path)
+    if os.environ.get("VERCEL"):
+        return SOCStore(Path("/tmp/resilientsoc/resilientsoc.db"))
+    return SOCStore(REPO_ROOT / cfg["storage"]["db_path"])
 
 
 def get_audit() -> AuditLogger:
     cfg = load_config()
-    audit_path = REPO_ROOT / cfg["storage"]["audit_log_path"]
-    return AuditLogger(audit_path)
+    if os.environ.get("VERCEL"):
+        return AuditLogger(Path("/tmp/resilientsoc/audit.jsonl"))
+    return AuditLogger(REPO_ROOT / cfg["storage"]["audit_log_path"])
 
 
-def get_connector_hub(session_state: Any) -> ConnectorHub:
-    if "connector_hub" not in session_state:
-        session_state["connector_hub"] = ConnectorHub()
-    return session_state["connector_hub"]
+def get_connector_hub() -> ConnectorHub:
+    return _CONNECTOR_HUB
 
+
+def set_connector_hub(hub: ConnectorHub) -> None:
+    global _CONNECTOR_HUB
+    _CONNECTOR_HUB = hub

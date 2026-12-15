@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}{{ incident.id }} — ResilientSOC{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">Incident <span class="mono">{{ incident.id }}</span></h1>
+  <a class="btn" href="{{ url_for('incidents_page') }}">All Incidents</a>
+</div>
+
+<div class="kpi-strip">
+  <div class="kpi">
+    <div class="kpi-label">Status</div>
+    <div class="kpi-value">{{ incident.status }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Correlated Alerts</div>
+    <div class="kpi-value">{{ alerts|length }}</div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-label">Triage Confidence</div>
+    <div class="kpi-value">{{ "%.2f"|format(verdict.confidence) if verdict else "N/A" }}</div>
+  </div>
+</div>
+
+{% if verdict %}
+<div class="panel">
+  <div class="panel-header">
+    <span>Triage Verdict</span>
+    <div>
+      {% for tech in verdict.attack_techniques %}
+        <span class="tag">{{ tech }}</span>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="panel-body">
+    <p style="margin-top: 0;">{{ verdict.summary }}</p>
+
+    {% if verdict.uncertainty %}
+      <div class="warn-box">
+        <strong>Uncertainty Flags</strong>
+        <ul>
+          {% for flag in verdict.uncertainty %}
+            <li>{{ flag }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    {% if verdict.recommended_actions %}
+      <div class="table-wrap" style="margin-top: 14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Recommended Action</th>
+              <th>Target</th>
+              <th>Reason</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for rec in verdict.recommended_actions %}
+            <tr>
+              <td class="mono">{{ rec.type }}</td>
+              <td class="mono">{{ rec.target }}</td>
+              <td>{{ rec.reason }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endif %}
+
+<div class="panel">
+  <div class="panel-header">Alert Timeline</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Timestamp (UTC)</th>
+          <th>Alert ID</th>
+          <th>Detector</th>
+          <th>Rule ID</th>
+          <th>Severity</th>
+          <th>Entities</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for a in alerts %}
+        <tr>
+          <td class="mono" style="font-size: 12px;">{{ a.ts.strftime("%Y-%m-%d %H:%M:%S UTC") }}</td>
+          <td class="mono">{{ a.id }}</td>
+          <td><span class="tag">{{ a.detector }}</span></td>
+          <td class="mono">{{ a.rule_id }}</td>
+          <td>
+            <span class="tag {% if a.severity in ['high', 'critical'] %}tag-crit{% elif a.severity == 'medium' %}tag-warn{% endif %}">
+              {{ a.severity }}
+            </span>
+          </td>
+          <td>
+            {% for ent in a.entities %}
+              <span class="tag">{{ ent }}</span>
+            {% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if rule_choices %}
+<div class="panel">
+  <div class="panel-header">Analyst False-Positive Feedback</div>
+  <div class="panel-body">
+    <form class="inline-form" method="post" action="{{ url_for('incident_feedback_route', incident_id=incident.id) }}">
+      <div class="field" style="min-width: 240px;">
+        <label for="rule_id">Rule to mark as False Positive</label>
+        <select id="rule_id" name="rule_id">
+          {% for rule_id in rule_choices %}
+            <option value="{{ rule_id }}">{{ rule_id }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field" style="flex: 1; min-width: 240px;">
+        <label for="note">Reason / Note</label>
+        <input id="note" name="note" type="text" value="Benign enterprise activity">
+      </div>
+      <button class="btn" type="submit">Mark False Positive</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{% endblock %}
+

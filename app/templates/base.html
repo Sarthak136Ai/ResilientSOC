@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ResilientSOC{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="layout">
+    <aside class="rail">
+      <div class="brand">
+        <div class="brand-title">ResilientSOC</div>
+        <div class="brand-sub">AI-Assisted, Human-Governed SOC</div>
+      </div>
+
+      <nav>
+        <div class="nav-section-label">Console</div>
+        <div class="nav-list">
+          <a class="nav-link {% if active_path.startswith('/incidents') %}active{% endif %}" href="{{ url_for('incidents_page') }}">
+            <span>Incidents</span>
+          </a>
+          <a class="nav-link {% if active_path.startswith('/approvals') %}active{% endif %}" href="{{ url_for('approvals_page') }}">
+            <span>Approvals</span>
+            {% if pending_count > 0 %}
+            <span class="count-pill">{{ pending_count }}</span>
+            {% endif %}
+          </a>
+          <a class="nav-link {% if active_path.startswith('/metrics') %}active{% endif %}" href="{{ url_for('metrics_page') }}">
+            <span>Metrics</span>
+          </a>
+        </div>
+      </nav>
+
+      <form class="rail-form" method="post" action="{{ url_for('run_pipeline_route') }}">
+        <div class="rail-section-label">Simulation Runner</div>
+
+        <div class="field">
+          <label for="scenario">Scenario Dataset</label>
+          <select id="scenario" name="scenario">
+            <option value="scenario_a">scenario_a (Phishing)</option>
+            <option value="scenario_b">scenario_b (Lateral Movement)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" min="1" step="1" value="{{ default_seed }}">
+        </div>
+
+        <label class="check-field">
+          <input type="checkbox" name="use_llm">
+          <span>Use Local Ollama LLM</span>
+        </label>
+
+        <label class="check-field">
+          <input type="checkbox" name="apply_feedback" checked>
+          <span>Apply Analyst FP Feedback</span>
+        </label>
+
+        <button class="btn btn-primary" type="submit">Run Pipeline</button>
+      </form>
+    </aside>
+
+    <main class="workspace">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash flash-{{ 'error' if category == 'error' else 'success' }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
+
