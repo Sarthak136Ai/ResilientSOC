@@ -1,0 +1,10 @@
+id: impossible_travel
+title: Impossible Travel Login
+severity: high
+description: Detects successful logins for the same user from different countries within a short window.
+detection:
+  type: country_change_window
+  event_type: auth_login
+  auth_result: success
+  window_minutes: 60
+

@@ -1,0 +1,10 @@
+id: brute_force_then_success
+title: Brute Force Followed by Success
+severity: high
+description: Detects multiple failed login attempts followed by a successful login for the same user.
+detection:
+  type: fail_then_success
+  event_type: auth_login
+  min_failures: 3
+  window_minutes: 15
+

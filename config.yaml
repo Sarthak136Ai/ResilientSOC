@@ -1,0 +1,25 @@
+# ResilientSOC Configuration
+
+llm:
+  provider: ollama
+  host: "http://localhost:11434"
+  model: "qwen2.5:7b-instruct"
+  temperature: 0
+  max_tool_calls: 4
+  prompt_version: "v1"
+  cache_dir: "data/generated/llm_cache"
+
+simulation:
+  default_seed: 42
+  eval_seeds: [1, 2, 3, 4, 5]
+  approval_delay_seconds: 300  # Parameterized simulated human approval wait (not a measurement)
+
+detection:
+  anomaly_contamination: 0.02
+  anomaly_score_threshold: -0.1
+  correlation_window_seconds: 3600
+
+storage:
+  db_path: "data/generated/resilientsoc.db"
+  audit_log_path: "data/generated/audit.jsonl"
+

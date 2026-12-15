@@ -1,0 +1,10 @@
+id: host_fan_out
+title: Lateral Movement Host Fan-Out
+severity: high
+description: Detects a source host connecting to multiple distinct internal hosts on lateral movement ports.
+detection:
+  type: distinct_dst_hosts
+  min_distinct_hosts: 3
+  window_minutes: 15
+  dst_ports: [445, 5985, 3389, 22]
+

@@ -1,0 +1,19 @@
+incident_type: lateral_movement
+description: Playbook for internal lateral movement and remote execution incidents (Scenario B).
+allowed_actions:
+  notify_analyst:
+    risk_level: low
+    connector: siem
+  block_ip:
+    risk_level: medium
+    connector: firewall
+  revoke_sessions:
+    risk_level: medium
+    connector: siem
+  disable_user:
+    risk_level: high
+    connector: siem
+  isolate_host:
+    risk_level: high
+    connector: edr
+

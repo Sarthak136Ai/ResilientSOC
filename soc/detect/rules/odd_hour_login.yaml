@@ -1,0 +1,11 @@
+id: odd_hour_login
+title: Odd-Hour Successful Login
+severity: medium
+description: Detects successful authentication outside normal working hours (00:00-05:59 UTC).
+detection:
+  type: hour_range
+  event_type: auth_login
+  auth_result: success
+  start_hour: 0
+  end_hour: 5
+

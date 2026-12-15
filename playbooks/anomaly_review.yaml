@@ -1,0 +1,10 @@
+incident_type: anomaly_review
+description: Playbook for low-confidence or single-signal anomalies.
+allowed_actions:
+  notify_analyst:
+    risk_level: low
+    connector: siem
+  revoke_sessions:
+    risk_level: medium
+    connector: siem
+

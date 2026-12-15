@@ -1,0 +1,9 @@
+id: new_device_login
+title: Login From Unseen Device
+severity: medium
+description: Detects successful login from a device_id not previously seen for the user.
+detection:
+  type: unseen_device
+  event_type: auth_login
+  auth_result: success
+

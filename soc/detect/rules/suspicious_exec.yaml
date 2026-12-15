@@ -1,0 +1,9 @@
+id: suspicious_exec
+title: Suspicious Lateral / Remote Execution Tool
+severity: high
+description: Detects execution of administrative or remote execution tools commonly used in lateral movement.
+detection:
+  type: field_match
+  event_types: ["process_launch", "remote_exec"]
+  process_names: ["psexec.exe", "wmic.exe", "powershell.exe"]
+
